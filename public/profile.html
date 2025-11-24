@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الملف الشخصي | Mechatronics Data</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #1A741A;
+            --secondary-color: #5A9367;
+            --accent-color: #8CB48C;
+            --light-bg: #F8F9FA;
+            --white: #FFFFFF;
+            --dark-text: #1C1F23;
+            --shadow-sm: 0 4px 6px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 10px 15px rgba(0, 0, 0, 0.1);
+            --border-radius-md: 16px;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            color: var(--dark-text);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            padding: 1rem 2rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .logo-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            text-decoration: none;
+            color: var(--primary-color);
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .logo-link img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+        }
+
+        .profile-header {
+            background: var(--white);
+            padding: 3rem;
+            border-radius: 24px;
+            box-shadow: var(--shadow-md);
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            z-index: 0;
+        }
+
+        .avatar-wrapper {
+            position: relative;
+            z-index: 1;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 1rem;
+            background: var(--white);
+            border-radius: 50%;
+            padding: 5px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: var(--primary-color);
+        }
+
+        .user-info {
+            position: relative;
+            z-index: 1;
+        }
+
+        .user-info h1 {
+            margin: 0;
+            font-size: 2rem;
+            color: var(--dark-text);
+        }
+
+        .user-info p {
+            color: #64748b;
+            margin-top: 0.5rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .course-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .course-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-color);
+        }
+
+        .course-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .course-grade {
+            background: #dcfce7;
+            color: var(--primary-color);
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .course-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .course-credits {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #64748b;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: var(--border-radius-md);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.8rem 2rem;
+            background: var(--primary-color);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: background 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: var(--secondary-color);
+        }
+
+        .logout-btn {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .logout-btn:hover {
+            background: #fecaca;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <a href="index.html" class="logo-link">
+                <img src="logo.png" alt="Logo">
+                <span>الرئيسية</span>
+            </a>
+            <button id="logout-btn" class="btn logout-btn">تسجيل الخروج</button>
+        </header>
+
+        <div class="profile-header">
+            <div class="avatar-wrapper">
+                <div class="avatar" id="user-avatar">👤</div>
+            </div>
+            <div class="user-info">
+                <h1 id="user-name">تحميل...</h1>
+                <p id="user-email">...</p>
+                <p style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.8;">عضو منذ: <span id="join-date">...</span>
+                </p>
+            </div>
+        </div>
+
+        <div>
+            <h2 class="section-title">📚 موادي المحفوظة</h2>
+            <div id="courses-list" class="courses-grid">
+                <!-- Courses will be injected here -->
+                <div class="empty-state">جاري تحميل المواد...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Fetch User Info
+            try {
+                const userRes = await fetch('/api/user/me', {
+                    headers: { 'Authorization': token }
+                });
+                if (!userRes.ok) throw new Error('Failed to fetch user');
+                const user = await userRes.json();
+
+                document.getElementById('user-name').textContent = user.username;
+                document.getElementById('user-email').textContent = user.email;
+                document.getElementById('user-avatar').textContent = user.username.charAt(0).toUpperCase();
+
+                const date = new Date(user.created_at);
+                document.getElementById('join-date').textContent = date.toLocaleDateString('ar-EG');
+
+            } catch (err) {
+                console.error(err);
+                alert('جلسة العمل انتهت، يرجى تسجيل الدخول مرة أخرى.');
+                localStorage.removeItem('token');
+                window.location.href = 'login.html';
+            }
+
+            // Fetch Courses
+            try {
+                const coursesRes = await fetch('/api/user/courses', {
+                    headers: { 'Authorization': token }
+                });
+                const courses = await coursesRes.json();
+                const coursesList = document.getElementById('courses-list');
+
+                if (courses.length === 0) {
+                    coursesList.innerHTML = `
+                        <div class="empty-state" style="grid-column: 1/-1;">
+                            <h3>لا توجد مواد محفوظة</h3>
+                            <p>يمكنك حفظ موادك من حاسبة المعدل في الصفحة الرئيسية.</p>
+                            <a href="index.html#gpa-calculator" class="btn" style="margin-top: 1rem;">الذهاب للحاسبة</a>
+                        </div>
+                    `;
+                } else {
+                    coursesList.innerHTML = courses.map(c => `
+                        <div class="course-card">
+                            <div class="course-header">
+                                <div class="course-grade">${getGradeLabel(c.grade)}</div>
+                                <div class="course-credits">${c.credits} ساعات</div>
+                            </div>
+                            <div class="course-name">${c.name}</div>
+                        </div>
+                    `).join('');
+                }
+            } catch (err) {
+                console.error(err);
+            }
+
+            // Logout
+            document.getElementById('logout-btn').addEventListener('click', () => {
+                localStorage.removeItem('token');
+                localStorage.removeItem('username');
+                window.location.href = 'index.html';
+            });
+        });
+
+        function getGradeLabel(val) {
+            if (val >= 4.0) return 'A+';
+            if (val >= 3.7) return 'A';
+            if (val >= 3.3) return 'B+';
+            if (val >= 3.0) return 'B';
+            if (val >= 2.7) return 'C+';
+            if (val >= 2.3) return 'C';
+            if (val >= 2.0) return 'D';
+            return 'F';
+        }
+    </script>
+</body>
+
+</html>

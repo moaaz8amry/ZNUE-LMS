@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<%- include('partials/head') %>
+
+    <body>
+        <%- include('partials/navbar') %>
+
+            <main class="container" style="padding-top: 2rem;">
+                <div class="glass-panel" style="padding: 2rem;">
+                    <h1>Professor Dashboard</h1>
+
+                    <div class="grid-layout" style="margin-top: 2rem;">
+                        <!-- Live Attendance -->
+                        <div class="glass-panel" style="padding: 1.5rem;">
+                            <h3>Live Attendance</h3>
+                            <ul id="attendance-list" style="list-style: none; padding: 0;">
+                                <!-- Items added via Socket -->
+                                <li style="padding: 0.5rem; border-bottom: 1px solid rgba(0,0,0,0.1);">Waiting for
+                                    scans...</li>
+                            </ul>
+                        </div>
+
+                        <!-- Exam Monitoring -->
+                        <div class="glass-panel" style="padding: 1.5rem;">
+                            <h3>Exam Monitoring</h3>
+                            <div id="violation-log">
+                                <!-- Violations added via Socket -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <script src="/socket.io/socket.io.js"></script>
+            <script>
+                const socket = io();
+
+                // Listen for Attendance
+                socket.on('attendance_update', (data) => {
+                    const list = document.getElementById('attendance-list');
+                    const item = document.createElement('li');
+                    item.style.padding = '0.5rem';
+                    item.style.borderBottom = '1px solid rgba(0,0,0,0.1)';
+                    item.innerText = `${data.studentId} - ${new Date(data.timestamp).toLocaleTimeString()}`;
+                    list.prepend(item);
+                });
+
+                // Listen for Violations
+                // Join professor room for specific exam (mock ID)
+                const EXAM_ID = 'exam_101';
+                socket.emit('join_exam', `professor_${EXAM_ID}`);
+
+                socket.on('student_violation', (data) => {
+                    const log = document.getElementById('violation-log');
+                    const alert = document.createElement('div');
+                    alert.className = 'alert';
+                    alert.style.backgroundColor = 'var(--danger-color)';
+                    alert.style.color = 'white';
+                    alert.style.padding = '1rem';
+                    alert.style.marginBottom = '0.5rem';
+                    alert.style.borderRadius = '8px';
+                    alert.innerText = `VIOLATION: User ${data.userId} - ${data.reason}`;
+                    log.prepend(alert);
+
+                    // Play sound
+                    new Audio('/sounds/alert.mp3').play().catch(e => { });
+                });
+            </script>
+
+            <%- include('partials/footer') %>
+    </body>
+
+</html>

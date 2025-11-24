@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<%- include('partials/head') %>
+
+    <body>
+        <%- include('partials/navbar') %>
+
+            <main class="container" style="padding-top: 2rem;">
+                <div class="glass-panel" style="padding: 2rem; max-width: 800px; margin: 0 auto;">
+                    <h1>"What-If" GPA Simulator</h1>
+                    <p>Visualize how your future grades affect your CGPA.</p>
+
+                    <div style="margin: 2rem 0;">
+                        <h3>Current CGPA: <span id="current-cgpa">3.2</span></h3>
+                        <p>Credits Completed: 60</p>
+                    </div>
+
+                    <div id="courses-container">
+                        <!-- Course Sliders -->
+                        <div class="course-slider" style="margin-bottom: 1.5rem;">
+                            <label>Mathematics 3 (3 Credits)</label>
+                            <input type="range" min="0" max="4" step="0.1" value="3.0" class="slider"
+                                oninput="updateGPA()">
+                            <span class="grade-display">B (3.0)</span>
+                        </div>
+                        <div class="course-slider" style="margin-bottom: 1.5rem;">
+                            <label>Control Systems (3 Credits)</label>
+                            <input type="range" min="0" max="4" step="0.1" value="3.5" class="slider"
+                                oninput="updateGPA()">
+                            <span class="grade-display">A- (3.5)</span>
+                        </div>
+                        <div class="course-slider" style="margin-bottom: 1.5rem;">
+                            <label>Embedded Systems (4 Credits)</label>
+                            <input type="range" min="0" max="4" step="0.1" value="4.0" class="slider"
+                                oninput="updateGPA()">
+                            <span class="grade-display">A+ (4.0)</span>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel"
+                        style="padding: 1.5rem; background: rgba(255,255,255,0.5); text-align: center;">
+                        <h2>Projected CGPA</h2>
+                        <h1 id="projected-cgpa" style="color: var(--primary-color); font-size: 4rem;">3.35</h1>
+                    </div>
+                </div>
+            </main>
+
+            <script>
+                function updateGPA() {
+                    const currentCGPA = 3.2;
+                    const currentCredits = 60;
+
+                    let newPoints = 0;
+                    let newCredits = 0;
+
+                    document.querySelectorAll('.course-slider').forEach(div => {
+                        const slider = div.querySelector('input');
+                        const display = div.querySelector('.grade-display');
+                        const grade = parseFloat(slider.value);
+                        const credits = 3; // Simplified for demo
+
+                        display.innerText = gradeToLetter(grade) + ` (${grade})`;
+
+                        newPoints += grade * credits;
+                        newCredits += credits;
+                    });
+
+                    const totalPoints = (currentCGPA * currentCredits) + newPoints;
+                    const totalCredits = currentCredits + newCredits;
+                    const projected = totalPoints / totalCredits;
+
+                    document.getElementById('projected-cgpa').innerText = projected.toFixed(2);
+                }
+
+                function gradeToLetter(grade) {
+                    if (grade >= 4.0) return 'A+';
+                    if (grade >= 3.7) return 'A-';
+                    if (grade >= 3.3) return 'B+';
+                    if (grade >= 3.0) return 'B';
+                    if (grade >= 2.7) return 'B-';
+                    if (grade >= 2.3) return 'C+';
+                    if (grade >= 2.0) return 'C';
+                    return 'F';
+                }
+            </script>
+
+            <%- include('partials/footer') %>
+    </body>
+
+</html>

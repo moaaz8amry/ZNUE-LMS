@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<%- include('partials/head') %>
+
+    <body>
+        <%- include('partials/navbar') %>
+
+            <main class="container" style="padding-top: 2rem;">
+                <div class="glass-panel" style="padding: 2rem; text-align: center;">
+                    <h1>Smart Exam Portal</h1>
+                    <p id="status-text">Waiting for Bluetooth Beacon...</p>
+
+                    <div id="exam-area" style="display: none; margin-top: 2rem;">
+                        <div class="alert alert-success">
+                            <strong>Verified!</strong> You are in the exam hall.
+                        </div>
+                        <div id="question-container">
+                            <!-- Questions will be loaded here -->
+                            <h3>Question 1</h3>
+                            <p>Write a Python function to calculate Fibonacci sequence.</p>
+                            <div id="editor" style="height: 300px; border: 1px solid #ccc;"></div>
+                        </div>
+                    </div>
+
+                    <button id="connect-ble" class="btn btn-primary" style="margin-top: 1rem;">
+                        Connect to Exam Beacon
+                    </button>
+                </div>
+            </main>
+
+            <script src="/socket.io/socket.io.js"></script>
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.36.1/min/vs/loader.min.js"></script>
+            <script>
+                const socket = io();
+                const EXAM_ID = 'exam_101';
+                const USER_ID = '<%= user ? user.id : "guest" %>';
+
+                // --- Bluetooth Logic ---
+                document.getElementById('connect-ble').addEventListener('click', async () => {
+                    try {
+                        const device = await navigator.bluetooth.requestDevice({
+                            filters: [{ namePrefix: 'ExamBeacon' }],
+                            optionalServices: ['battery_service'] // Example service
+                        });
+
+                        const server = await device.gatt.connect();
+                        // In a real scenario, we'd read RSSI here or verify a characteristic
+                        // For demo, connection is enough proof of proximity
+
+                        document.getElementById('status-text').innerText = "Connected to " + device.name;
+                        document.getElementById('exam-area').style.display = 'block';
+                        document.getElementById('connect-ble').style.display = 'none';
+
+                        socket.emit('join_exam', EXAM_ID);
+                        startAntiCheat();
+                        initEditor();
+
+                    } catch (error) {
+                        console.error(error);
+                        alert('Bluetooth connection failed. You must be in the hall.');
+                    }
+                });
+
+                // --- Anti-Cheat Logic ---
+                function startAntiCheat() {
+                    // 1. Page Visibility
+                    document.addEventListener('visibilitychange', () => {
+                        if (document.hidden) {
+                            reportViolation('Tab Switch / Minimized');
+                        }
+                    });
+
+                    // 2. Fullscreen Enforcement
+                    document.documentElement.requestFullscreen().catch(e => console.log(e));
+                    document.addEventListener('fullscreenchange', () => {
+                        if (!document.fullscreenElement) {
+                            reportViolation('Exited Fullscreen');
+                        }
+                    });
+
+                    // 3. Blur detection
+                    window.addEventListener('blur', () => {
+                        reportViolation('Window Blur (Alt+Tab)');
+                    });
+                }
+
+                function reportViolation(reason) {
+                    alert(`VIOLATION DETECTED: ${reason}. This event has been logged.`);
+                    socket.emit('exam_violation', {
+                        userId: USER_ID,
+                        examId: EXAM_ID,
+                        reason: reason,
+                        timestamp: new Date()
+                    });
+                }
+
+                // --- Monaco Editor ---
+                function initEditor() {
+                    require.config({ paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.36.1/min/vs' } });
+                    require(['vs/editor/editor.main'], function () {
+                        window.editor = monaco.editor.create(document.getElementById('editor'), {
+                            value: 'def fib(n):\n    pass',
+                            language: 'python',
+                            theme: 'vs-dark'
+                        });
+                    });
+                }
+            </script>
+
+            <%- include('partials/footer') %>
+    </body>
+
+</html>
